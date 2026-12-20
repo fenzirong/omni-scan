@@ -1,6 +1,7 @@
 package com.omniscan.app.ui.navigation
 
 import android.content.Intent
+import android.graphics.Bitmap
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler

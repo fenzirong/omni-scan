@@ -24,7 +24,6 @@ import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
 import com.tom_roush.pdfbox.pdmodel.encryption.AccessPermission
 import com.tom_roush.pdfbox.pdmodel.encryption.StandardProtectionPolicy
 import com.tom_roush.pdfbox.pdmodel.font.PDType1Font
-import com.tom_roush.pdfbox.pdmodel.font.Standard14Fonts
 import com.tom_roush.pdfbox.pdmodel.graphics.image.JPEGFactory
 import com.tom_roush.pdfbox.pdmodel.graphics.state.RenderingMode
 import com.tom_roush.pdfbox.rendering.PDFRenderer as PdfBoxRenderer
@@ -534,7 +533,7 @@ class PdfEngine(private val context: Context) {
             val height = imageRect.height
             if (width <= 1f || height <= 1f) return
 
-            val font = PDType1Font(Standard14Fonts.FontName.HELVETICA)
+            val font = PDType1Font.HELVETICA
             val lineCount = lines.size.toFloat()
             // 最多 8pt；行数很多时按可用高度自动缩小，保证全部文本落在图片区域内。
             val fontSize = min(OCR_FONT_SIZE_PT, height / (lineCount * 1.25f)).coerceAtLeast(0.5f)
