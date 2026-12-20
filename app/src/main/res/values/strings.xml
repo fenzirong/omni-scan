@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OmniScan</string>
+    <string name="app_name_zh">全能扫描</string>
+    <string name="home_brand">OmniScan</string>
+    <string name="home_tagline">扫描 · 识别 · 整理</string>
+    <string name="home_ready">脚手架已就绪</string>
+    <string name="home_description">拍摄文档、智能增强、文字识别，并导出为 PDF。</string>
+</resources>
+

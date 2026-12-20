@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Chinese display name shown under the launcher icon on zh-CN devices. -->
+    <string name="app_name">全能扫描</string>
+</resources>
+

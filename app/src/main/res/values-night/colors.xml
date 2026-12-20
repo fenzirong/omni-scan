@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="scan_primary">#7FD8C6</color>
+    <color name="scan_primary_alt">#4CDBC9</color>
+    <color name="window_background">#0E1513</color>
+</resources>
+
