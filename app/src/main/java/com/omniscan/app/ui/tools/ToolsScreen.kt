@@ -39,21 +39,33 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountBox
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Badge
+import androidx.compose.material.icons.rounded.BrandingWatermark
 import androidx.compose.material.icons.rounded.CallSplit
+import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Compress
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.DocumentScanner
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.MergeType
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.ViewStream
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -61,6 +73,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -110,7 +124,15 @@ import kotlinx.coroutines.withContext
  * @param onOpenBatchScan 打开连续批量扫描。
  * @param onOpenPdfTools 打开 PDF 工具页，并指定 [PdfToolMode]。
  * @param onOpenQrScanner 打开独立的二维码 / 条码扫码页。
+ * @param onOpenExamEraser 打开试卷去手写。
+ * @param onOpenBookSplit 打开书籍双页拆分。
+ * @param onOpenSmartCounter 打开智能拍图计数。
+ * @param onOpenOfficeConvert 打开 Office 转换页，并指定 [OfficeConvertMode]。
+ * @param onOpenPdfAdvanced 打开 PDF 高阶工具页，并指定 [PdfAdvancedMode]。
+ * @param onOpenSettings 打开设置中心。
+ * @param onOpenIdPhoto 打开智能证件照制作。
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ToolsScreen(
     onOpenIdCardScan: () -> Unit,
@@ -118,6 +140,13 @@ fun ToolsScreen(
     onOpenPdfTools: (PdfToolMode) -> Unit,
     onOpenQrScanner: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenExamEraser: () -> Unit = {},
+    onOpenBookSplit: () -> Unit = {},
+    onOpenSmartCounter: () -> Unit = {},
+    onOpenOfficeConvert: (OfficeConvertMode) -> Unit = {},
+    onOpenPdfAdvanced: (PdfAdvancedMode) -> Unit = {},
+    onOpenSettings: () -> Unit = {},
+    onOpenIdPhoto: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -285,6 +314,9 @@ fun ToolsScreen(
     val teal = if (isDark) Color(0xFF6FE0CE) else Color(0xFF00796B)
     val blue = if (isDark) Color(0xFF9BC1FF) else Color(0xFF2563EB)
     val violet = if (isDark) Color(0xFFD0BCFF) else Color(0xFF7C3AED)
+    val amber = if (isDark) Color(0xFFFCD34D) else Color(0xFFD97706)
+    val green = if (isDark) Color(0xFF86EFAC) else Color(0xFF059669)
+    val rose = if (isDark) Color(0xFFFDA4AF) else Color(0xFFE11D48)
     val isBusy = busyMessage != null
 
     val sections = listOf(
@@ -324,6 +356,62 @@ fun ToolsScreen(
             ),
         ),
         ToolSectionData(
+            title = "智能进阶扫描",
+            subtitle = "试卷擦除、书页拆分、拍图计数与证件照",
+            accent = amber,
+            tools = listOf(
+                ToolItem(
+                    title = "试卷去手写",
+                    subtitle = "擦除手写痕迹，还原干净试卷",
+                    icon = Icons.Rounded.AutoFixHigh,
+                    accent = amber,
+                    onClick = onOpenExamEraser,
+                ),
+                ToolItem(
+                    title = "书籍双页拆分",
+                    subtitle = "自动定位中缝，一拍拆成两页",
+                    icon = Icons.Rounded.MenuBook,
+                    accent = amber,
+                    onClick = onOpenBookSplit,
+                ),
+                ToolItem(
+                    title = "智能拍图计数",
+                    subtitle = "自动识别物体，可点击增删纠偏",
+                    icon = Icons.Rounded.Calculate,
+                    accent = amber,
+                    onClick = onOpenSmartCounter,
+                ),
+                ToolItem(
+                    title = "智能证件照制作",
+                    subtitle = "离线 AI 抠图换底色，标准尺寸与冲印排版",
+                    icon = Icons.Rounded.AccountBox,
+                    accent = amber,
+                    onClick = onOpenIdPhoto,
+                ),
+            ),
+        ),
+        ToolSectionData(
+            title = "Office 转换",
+            subtitle = "识别图片与文档内容，导出可编辑 Office 文件",
+            accent = green,
+            tools = listOf(
+                ToolItem(
+                    title = "拍图/文档转 Word",
+                    subtitle = "OCR 识别正文，导出可编辑 .docx",
+                    icon = Icons.Rounded.Description,
+                    accent = green,
+                    onClick = { onOpenOfficeConvert(OfficeConvertMode.TO_WORD) },
+                ),
+                ToolItem(
+                    title = "表格识别转 Excel",
+                    subtitle = "还原表格结构，导出通用 .csv",
+                    icon = Icons.Rounded.TableChart,
+                    accent = green,
+                    onClick = { onOpenOfficeConvert(OfficeConvertMode.TO_EXCEL) },
+                ),
+            ),
+        ),
+        ToolSectionData(
             title = "PDF 工具箱",
             subtitle = "合并、拆分、加密与格式转换",
             accent = blue,
@@ -359,6 +447,34 @@ fun ToolsScreen(
             ),
         ),
         ToolSectionData(
+            title = "PDF 高阶工具",
+            subtitle = "压缩瘦身、解密去密码与页码水印",
+            accent = rose,
+            tools = listOf(
+                ToolItem(
+                    title = "PDF 压缩瘦身",
+                    subtitle = "多档清晰度可选，显著减小体积",
+                    icon = Icons.Rounded.Compress,
+                    accent = rose,
+                    onClick = { onOpenPdfAdvanced(PdfAdvancedMode.COMPRESS) },
+                ),
+                ToolItem(
+                    title = "PDF 解密去密码",
+                    subtitle = "输入原密码，解除编辑与打印限制",
+                    icon = Icons.Rounded.LockOpen,
+                    accent = rose,
+                    onClick = { onOpenPdfAdvanced(PdfAdvancedMode.DECRYPT) },
+                ),
+                ToolItem(
+                    title = "PDF 加页码与水印",
+                    subtitle = "自动添加页码，叠加防伪文字水印",
+                    icon = Icons.Rounded.BrandingWatermark,
+                    accent = rose,
+                    onClick = { onOpenPdfAdvanced(PdfAdvancedMode.PAGE_NUM_WATERMARK) },
+                ),
+            ),
+        ),
+        ToolSectionData(
             title = "文字与实用工具",
             subtitle = "提取文字，整理长图",
             accent = violet,
@@ -387,6 +503,30 @@ fun ToolsScreen(
             containerColor = Color.Transparent,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             snackbarHost = { SnackbarHost(snackbarHostState) },
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = "工具箱",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    },
+                    actions = {
+                        IconButton(onClick = onOpenSettings) {
+                            Icon(
+                                imageVector = Icons.Rounded.Settings,
+                                contentDescription = "设置",
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = MaterialTheme.colorScheme.onBackground,
+                        actionIconContentColor = MaterialTheme.colorScheme.onBackground,
+                    ),
+                )
+            },
         ) { innerPadding ->
             LazyColumn(
                 modifier = Modifier

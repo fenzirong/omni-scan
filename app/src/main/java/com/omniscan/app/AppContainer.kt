@@ -2,10 +2,12 @@ package com.omniscan.app
 
 import android.content.Context
 import com.omniscan.app.data.db.OmniScanDatabase
+import com.omniscan.app.data.prefs.AppSettingsManager
 import com.omniscan.app.data.repository.ScanRepository
 import com.omniscan.app.data.storage.FileStorageManager
 import com.omniscan.app.engine.ocr.BarcodeEngine
 import com.omniscan.app.engine.ocr.OcrEngine
+import com.omniscan.app.engine.pdf.PdfAdvancedEngine
 import com.omniscan.app.engine.pdf.PdfEngine
 
 /**
@@ -30,4 +32,8 @@ class AppContainer(context: Context) {
     val barcodeEngine: BarcodeEngine by lazy { BarcodeEngine() }
 
     val pdfEngine: PdfEngine by lazy { PdfEngine(appContext) }
+
+    val pdfAdvancedEngine: PdfAdvancedEngine by lazy { PdfAdvancedEngine(appContext) }
+
+    val settingsManager: AppSettingsManager by lazy { AppSettingsManager(appContext) }
 }

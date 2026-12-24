@@ -59,9 +59,18 @@ import com.omniscan.app.ui.home.DocumentDetailRoute
 import com.omniscan.app.ui.home.HomeRoute
 import com.omniscan.app.ui.scanner.CameraScannerScreen
 import com.omniscan.app.ui.scanner.CropAdjustScreen
+import com.omniscan.app.ui.settings.SettingsScreen
+import com.omniscan.app.ui.tools.BookSplitScreen
+import com.omniscan.app.ui.tools.ExamEraserScreen
+import com.omniscan.app.ui.tools.IdPhotoScreen
+import com.omniscan.app.ui.tools.OfficeConvertMode
+import com.omniscan.app.ui.tools.OfficeConvertScreen
+import com.omniscan.app.ui.tools.PdfAdvancedMode
+import com.omniscan.app.ui.tools.PdfAdvancedToolsScreen
 import com.omniscan.app.ui.tools.PdfToolMode
 import com.omniscan.app.ui.tools.PdfToolsScreen
 import com.omniscan.app.ui.tools.QrScannerScreen
+import com.omniscan.app.ui.tools.SmartCounterScreen
 import com.omniscan.app.ui.tools.ToolsScreen
 import java.io.IOException
 import java.text.SimpleDateFormat
@@ -144,6 +153,22 @@ private object Routes {
     fun pdfTools(mode: PdfToolMode): String = "pdf-tools/${mode.name}"
 
     const val QR_SCANNER = "qr-scanner"
+
+    const val EXAM_ERASER = "exam_eraser"
+
+    const val BOOK_SPLIT = "book_split"
+
+    const val SMART_COUNTER = "smart_counter"
+
+    const val OFFICE_CONVERT = "office_convert/{mode}"
+    fun officeConvert(mode: OfficeConvertMode): String = "office_convert/${mode.name}"
+
+    const val PDF_ADVANCED = "pdf_advanced/{mode}"
+    fun pdfAdvanced(mode: PdfAdvancedMode): String = "pdf_advanced/${mode.name}"
+
+    const val SETTINGS = "settings"
+
+    const val ID_PHOTO = "id_photo"
 }
 
 private object Args {
@@ -399,6 +424,27 @@ fun OmniScanNavGraph(
                                 onOpenQrScanner = {
                                     navController.navigate(Routes.QR_SCANNER)
                                 },
+                                onOpenExamEraser = {
+                                    navController.navigate(Routes.EXAM_ERASER)
+                                },
+                                onOpenBookSplit = {
+                                    navController.navigate(Routes.BOOK_SPLIT)
+                                },
+                                onOpenSmartCounter = {
+                                    navController.navigate(Routes.SMART_COUNTER)
+                                },
+                                onOpenOfficeConvert = { mode ->
+                                    navController.navigate(Routes.officeConvert(mode))
+                                },
+                                onOpenPdfAdvanced = { mode ->
+                                    navController.navigate(Routes.pdfAdvanced(mode))
+                                },
+                                onOpenSettings = {
+                                    navController.navigate(Routes.SETTINGS)
+                                },
+                                onOpenIdPhoto = {
+                                    navController.navigate(Routes.ID_PHOTO)
+                                },
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }
@@ -606,6 +652,83 @@ fun OmniScanNavGraph(
                 QrScannerScreen(
                     onBack = { navController.popBackStack() },
                     modifier = Modifier.fillMaxSize(),
+                )
+            }
+
+            composable(Routes.EXAM_ERASER) {
+                ExamEraserScreen(
+                    repository = container.repository,
+                    onBack = { navController.popBackStack() },
+                    onOpenDocument = { documentId -> openDocument(documentId) },
+                )
+            }
+
+            composable(Routes.BOOK_SPLIT) {
+                BookSplitScreen(
+                    repository = container.repository,
+                    onBack = { navController.popBackStack() },
+                    onOpenDocument = { documentId -> openDocument(documentId) },
+                )
+            }
+
+            composable(Routes.SMART_COUNTER) {
+                SmartCounterScreen(
+                    storage = container.storage,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+
+            composable(
+                route = Routes.OFFICE_CONVERT,
+                arguments = listOf(
+                    navArgument(Args.MODE) { type = NavType.StringType },
+                ),
+            ) { entry ->
+                val modeName = entry.arguments?.getString(Args.MODE).orEmpty()
+                val mode = remember(modeName) {
+                    OfficeConvertMode.entries.firstOrNull { it.name == modeName }
+                        ?: OfficeConvertMode.TO_WORD
+                }
+                OfficeConvertScreen(
+                    mode = mode,
+                    repository = container.repository,
+                    ocrEngine = container.ocrEngine,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+
+            composable(
+                route = Routes.PDF_ADVANCED,
+                arguments = listOf(
+                    navArgument(Args.MODE) { type = NavType.StringType },
+                ),
+            ) { entry ->
+                val modeName = entry.arguments?.getString(Args.MODE).orEmpty()
+                val mode = remember(modeName) {
+                    PdfAdvancedMode.entries.firstOrNull { it.name == modeName }
+                        ?: PdfAdvancedMode.COMPRESS
+                }
+                PdfAdvancedToolsScreen(
+                    mode = mode,
+                    pdfAdvancedEngine = container.pdfAdvancedEngine,
+                    storage = container.storage,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+
+            composable(Routes.SETTINGS) {
+                SettingsScreen(
+                    settingsManager = container.settingsManager,
+                    repository = container.repository,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+
+            composable(Routes.ID_PHOTO) {
+                IdPhotoScreen(
+                    repository = container.repository,
+                    onBack = { navController.popBackStack() },
+                    onOpenDocument = { documentId -> openDocument(documentId) },
                 )
             }
         }

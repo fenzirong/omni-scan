@@ -1,6 +1,27 @@
-# OmniScan
+# OmniScan v2.0
 
-OmniScan 是一款基于 Jetpack Compose 的 Android 离线文档扫描应用：拍摄或导入图片，自动校正文档边缘、增强画质，再完成文字识别、编辑签名、添加水印、导出 PDF 与工具箱处理。识别、图像处理与数据存储均优先在设备本地完成。
+OmniScan 是一款基于 Jetpack Compose 的 Android 离线文档扫描应用：拍摄或导入图片，自动校正文档边缘、增强画质，再完成文字识别、编辑签名、添加水印、导出 PDF，并提供覆盖扫描、Office 转换、PDF 高阶处理与智能证件照的全能工具箱。识别、图像处理与数据存储均在设备本地完成，无需上传云端。
+
+## v2.0 新增功能
+
+- **智能进阶扫描**
+  - **试卷去手写**：自动擦除试卷上的手写笔迹（彩色笔迹 / 铅笔等多种模式 + 强度调节），左右拖动分割线对比原图与擦除结果，可保存为扫描文档或分享图片。
+  - **书籍双页拆分**：自动定位书本中缝，支持拖动微调中缝位置与去影开关，一键拆分为左右两页并保存为双页文档。
+  - **智能拍图计数**：自动识别图片中的可计数物体，点击画布可手动增删标点、撤销与清零，一键导出带编号的标注图并分享。
+  - **智能证件照制作**：离线 AI 抠图换底色，内置 7 种标准证件照尺寸，可一键生成 6 寸冲印排版并保存为文档。
+- **Office 转换**
+  - **拍图 / 文档转 Word**：对相册图片或应用内扫描文档做中英文 OCR，校对标题与正文后导出可编辑的 `.docx`，可选嵌入扫描原图。
+  - **表格识别转 Excel**：从 OCR 结果还原二维表格，在可滚动表格中校对单元格、增删行，导出带 UTF-8 BOM 的 `.csv`，Excel / WPS 可直接打开。
+- **PDF 高阶工具**
+  - **PDF 压缩瘦身**：高清 / 均衡 / 极限三档压缩等级，逐页进度提示，压缩前后体积对比，一键分享。
+  - **PDF 解密去密码**：输入原密码解除加密与编辑 / 打印限制，输出无密码 PDF。
+  - **PDF 加页码与水印**：支持多种页码样式（`1 / N`、`- 1 -` 等）与平铺 / 居中文字水印，自动适配页面旋转。
+- **设置中心**（工具箱右上角齿轮进入）
+  - 外观主题：跟随系统 / 浅色 / 深色。
+  - 扫描与导出默认值：默认滤镜、PDF 页面尺寸、JPEG 质量。
+  - PIN 应用锁：4 位数字 PIN（仅保存加盐 SHA-256 摘要，明文不落盘），启动时全屏解锁覆盖层。
+  - 存储管理：统计扫描图 / 导出 / 缓存占用，一键清理导出与缓存。
+  - 本地备份：将全部文档页面按文档名打包为 ZIP（含 `manifest.json`），可直接分享或保存。
 
 ## 功能特性
 
@@ -17,20 +38,32 @@ OmniScan 是一款基于 Jetpack Compose 的 Android 离线文档扫描应用：
 应用采用单 Activity + 导航图 + 页面 ViewModel + 仓库 / 本地引擎的分层结构：
 
 ```text
-MainActivity
-  └─ OmniScanNavGraph
-       ├─ 文档首页 ─ 文档详情 ─ 页面精修 ─ 重新切边
-       ├─ 相机扫描 ─ 切边 ─ ImageEnhancer ─ Room / 文件存储 ─ 文档详情
-       │    ├─ 单页 / 连拍
-       │    ├─ 证件双面（PageComposer.composeIdCardA4）
-       │    └─ 扫码（BarcodeEngine）
-       └─ 工具箱 ─ PDF 工具 / 独立扫码页
+MainActivity（主题模式 + 应用锁覆盖层）
+  └─ OmniScanTheme(darkTheme = 按 ThemeMode 计算)
+       └─ Box
+            ├─ OmniScanNavGraph
+            │    ├─ 文档首页 ─ 文档详情 ─ 页面精修 ─ 重新切边
+            │    ├─ 相机扫描 ─ 切边 ─ ImageEnhancer ─ Room / 文件存储 ─ 文档详情
+            │    │    ├─ 单页 / 连拍
+            │    │    ├─ 证件双面（PageComposer.composeIdCardA4）
+            │    │    └─ 扫码（BarcodeEngine）
+            │    └─ 工具箱（设置入口 + 分组工具卡片）
+            │         ├─ 扫描工具：证件双面 / 连续批量 / 图片转 PDF / 扫码
+            │         ├─ 智能进阶扫描：exam_eraser / book_split / smart_counter / id_photo
+            │         ├─ Office 转换：office_convert/{TO_WORD|TO_EXCEL}
+            │         ├─ PDF 工具箱：pdf-tools/{mode}
+            │         ├─ PDF 高阶工具：pdf_advanced/{COMPRESS|DECRYPT|PAGE_NUM_WATERMARK}
+            │         ├─ 文字与实用工具：OCR / 长图拼接
+            │         └─ 设置中心：settings
+            └─ AppLockOverlay（appLockEnabled && hasPinSet && 未解锁时置顶叠加）
 
 OmniScanApp
   └─ AppContainer（懒加载单例）
        ├─ FileStorageManager / OmniScanDatabase / ScanRepository
        ├─ OcrEngine / BarcodeEngine
-       └─ PdfEngine
+       ├─ PdfEngine / PdfAdvancedEngine
+       ├─ AdvancedScannerEngine / OfficeExportEngine / IdPhotoEngine
+       └─ AppSettingsManager（主题、默认值、PIN 应用锁、存储与备份）
 ```
 
 ### 参考的开源架构与组件
@@ -38,7 +71,7 @@ OmniScanApp
 本项目的文档检测、增强、识别与 PDF 流程参考了移动扫描类开源项目的常见架构思路——**采集与处理分离、原始图与成品图分离、非破坏性编辑参数、按阶段释放位图与原生资源**——并直接建立在以下成熟开源组件之上：
 
 - [OpenCV](https://github.com/opencv/opencv)：文档四边形检测与透视变换（不可用时回退到 Android Canvas / ColorMatrix）。
-- [ML Kit](https://developers.google.com/ml-kit)：端侧中英文文字识别与条码识别（`TextRecognizer`、`BarcodeScanning`）。
+- [ML Kit](https://developers.google.com/ml-kit)：端侧中英文文字识别、条码识别与离线人像分割（`TextRecognizer`、`BarcodeScanning`、`Segmentation`）。
 - [PDFBox-Android](https://github.com/TomRoush/PdfBox-Android)：PDF 写入、加密、合并、拆分与 OCR 文本层；页面预览优先使用系统 `PdfRenderer`。
 - [CameraX](https://developer.android.com/media/camera/camerax) 与 [Jetpack Compose](https://developer.android.com/develop/ui/compose)：相机预览 / 分析 / 拍摄与声明式界面。
 - [Room](https://developer.android.com/training/data-storage/room)、[Coil](https://github.com/coil-kt/coil) 与 [Kotlin Coroutines](https://github.com/Kotlin/kotlinx.coroutines)：本地数据、图片加载与异步任务。
@@ -79,20 +112,29 @@ app/src/main/java/com/omniscan/app/
 ├── data/
 │   ├── model/         领域模型
 │   ├── db/            Room 实体、DAO、数据库
+│   ├── prefs/         AppSettingsManager（主题、默认值、PIN 锁、备份）
 │   ├── repository/    ScanRepository
 │   └── storage/       FileStorageManager
 ├── engine/
 │   ├── cv/            DocumentDetector / ImageEnhancer / PageComposer
+│   │                  AdvancedScannerEngine / IdPhotoEngine
 │   ├── ocr/           OcrEngine / BarcodeEngine
-│   └── pdf/           PdfEngine
+│   ├── office/        OfficeExportEngine（.docx / .csv）
+│   └── pdf/           PdfEngine / PdfAdvancedEngine
 └── ui/
     ├── navigation/    NavGraph 与 PendingCaptureHolder
     ├── home/          首页与文档详情
     ├── scanner/       相机扫描与切边
     ├── editor/        页面精修、签名与水印
-    ├── tools/         工具箱、PDF 工具与扫码
+    ├── settings/      SettingsScreen 与 AppLockOverlay
+    ├── tools/         工具箱、PDF 工具、智能进阶扫描、Office 转换与证件照
     └── theme/         Material 3 主题
 ```
+
+## 版本信息
+
+- 当前版本：`2.0.0`（`versionCode = 2`）
+- `minSdk = 26`，`targetSdk = 35`，`compileSdk = 35`
 
 ## 权限说明
 
