@@ -487,7 +487,7 @@ object AdvancedScannerEngine {
             if (smooth[i] < smooth[minIndex]) minIndex = i
         }
 
-        fun averageRange(from: Int, to: Int): Double {
+        fun averageRange(from: Float, to: Float): Double {
             val a = (n * from).toInt().coerceIn(0, n - 1)
             val b = (n * to).toInt().coerceIn(a + 1, n)
             var sum = 0.0

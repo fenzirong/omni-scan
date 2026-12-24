@@ -586,7 +586,7 @@ class PdfAdvancedEngine(private val context: Context) {
                     contentStream.setNonStrokingColor(0.32f, 0.32f, 0.32f)
                     contentStream.setTextMatrix(
                         Matrix.getRotateInstance(
-                            Math.toRadians(rotation.toDouble()).toFloat(),
+                            Math.toRadians(rotation.toDouble()),
                             box.lowerLeftX + startX,
                             box.lowerLeftY + startY,
                         ),

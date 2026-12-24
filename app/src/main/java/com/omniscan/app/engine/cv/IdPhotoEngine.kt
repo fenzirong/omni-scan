@@ -98,13 +98,13 @@ object IdPhotoEngine {
                 throw IllegalStateException("人像分割结果尺寸无效")
             }
 
-            val buffer = result.buffer
-            val available = buffer.remaining()
+            val floatBuffer = result.buffer.asFloatBuffer()
+            val available = floatBuffer.remaining()
             if (available < expected) {
                 throw IllegalStateException("人像分割结果不完整")
             }
             val raw = FloatArray(available)
-            buffer.get(raw)
+            floatBuffer.get(raw)
             val confidences = if (available == expected) raw else raw.copyOf(expected)
             PersonMask(confidences = confidences, width = maskWidth, height = maskHeight)
         } finally {
@@ -170,11 +170,11 @@ object IdPhotoEngine {
         )
         val imageScale = coverScale * zoom
         val inverseScale = 1f / imageScale
-        val sourceSpan = max(targetWidth.toFloat() / imageScale, targetHeight.toFloat() / imageScale)
-        val halfSpan = sourceSpan / 2f
+        val horizontalSpan = targetWidth.toFloat() / imageScale
+        val verticalSpan = targetHeight.toFloat() / imageScale
 
-        val centerX = axisCenter(sw, sourceSpan, sw / 2f + panX * sourceSpan)
-        val centerY = axisCenter(sh, sourceSpan, sh / 2f + panY * sourceSpan)
+        val centerX = axisCenter(sw, horizontalSpan, sw / 2f + panX * horizontalSpan)
+        val centerY = axisCenter(sh, verticalSpan, sh / 2f + panY * verticalSpan)
         val centerTargetX = targetWidth / 2f
         val centerTargetY = targetHeight / 2f
         val left = centerX - centerTargetX * inverseScale
@@ -202,7 +202,7 @@ object IdPhotoEngine {
             if (bgColor.secondaryArgb == null) {
                 backgroundCanvas.drawColor(bgColor.primaryArgb)
             } else {
-                val shader = LinearGradient(
+                val gradient = LinearGradient(
                     0f,
                     0f,
                     0f,
@@ -219,7 +219,7 @@ object IdPhotoEngine {
                     Paint().apply {
                         isAntiAlias = true
                         isDither = true
-                        this.shader = shader
+                        this.shader = gradient
                     },
                 )
             }
